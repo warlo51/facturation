@@ -85,7 +85,9 @@ body { margin:0;padding:0;height:auto;background:#f6f7fa }
 .folio input[type=number] {appearance:textfield}
 .folio input::-webkit-inner-spin-button {appearance:none}
 .folio .line strong {font-weight:600;white-space:nowrap}
-.folio .add {margin-top:16px}
+.folio .line.labels .amount-heading {grid-column:4;text-align:right}
+.folio .forfait-tag {grid-column:2/4;justify-self:center;background:var(--tint);color:var(--accent);border-radius:6px;padding:4px 10px;font-weight:600;font-size:12px}
+.folio .add {display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px}
 .folio .sum {margin-top:24px;border-top:1px solid var(--line);padding-top:18px;font-size:16px}
 .folio .sum strong {font-size:21px;color:var(--accent)}
 .folio .canvas {
@@ -174,6 +176,9 @@ body { margin:0;padding:0;height:auto;background:#f6f7fa }
   .folio .line:before,.folio .line:after {font-size:11px;color:var(--muted);grid-row:2;text-align:center}
   .folio .line:before {content:"Qté";grid-column:1}
   .folio .line:after {content:"Prix unitaire";grid-column:2}
+  .folio .line.forfait:before,.folio .line.forfait:after {content:none}
+  .folio .line.forfait .forfait-tag {grid-column:1/3;grid-row:2;justify-self:start}
+  .folio .line.forfait label {grid-column:3/5;grid-row:2}
   .folio .archive {padding:12px}
   .folio dialog {padding:10px}
 }

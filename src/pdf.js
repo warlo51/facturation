@@ -1,5 +1,5 @@
 import { PDFDocument, PDFName, PDFHexString, StandardFonts, rgb } from 'pdf-lib'
-import { date, money, lineTotal, total } from './documents.js'
+import { date, hasUnitRows, money, lineTotal, total } from './documents.js'
 
 const key = type => PDFName.of(type === 'facture' ? 'FactureJSON' : 'DevisJSON')
 const prefix = type => '[' + type.toUpperCase() + '_JSON]'
@@ -95,9 +95,12 @@ export function layout(doc, fonts) {
   if (quote) text('Valable 3 mois', 553, y, 12, true, ink, true)
   y += 28
 
+  const columns = [['Désignation',54]]
+  if (doc.sections.some(hasUnitRows)) columns.push(['Qté',326], ['Prix unitaire',434])
+  columns.push(['Total',541])
   function tableHeader() {
     rect(42, y, 511, 37, blue)
-    for (const [label, x] of [['Désignation',54],['Qté',326],['Prix unitaire',434],['Total',541]]) {
+    for (const [label, x] of columns) {
       text(label, x, y+23, 12, true, '#ffffff', x!==54)
     }
     y += 37
@@ -120,10 +123,16 @@ export function layout(doc, fonts) {
       y += 29
     }
     for (const row of section.lignes) {
-      const lines = wrap(row.label, 212)
+      const forfait = row.type === 'forfait'
+      const lines = wrap(row.label, forfait ? 270 : 212)
       if (!lines.length) lines.push('—')
       ensureSpace(Math.min(42+(lines.length-1)*17, 635))
-      if (row.quantite && row.pu != null && row.pu !== '') {
+      if (forfait) {
+        text('Forfait', 348, y+26, 11, true, blue)
+        if (row.montant != null && row.montant !== '') {
+          text(money(lineTotal(row)), 541, y+26, 12, true, ink, true, 100)
+        }
+      } else if (row.quantite && row.pu != null && row.pu !== '') {
         text(String(row.quantite).replace('.',','), 326, y+26, 12, false, ink, true, 48)
         text(money(row.pu), 434, y+26, 12, false, ink, true, 98)
         text(money(lineTotal(row)), 541, y+26, 12, true, ink, true, 100)

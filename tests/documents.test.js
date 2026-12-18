@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PDFDocument, PDFName } from 'pdf-lib'
-import { newDocument, nextNumber, total } from '../src/documents.js'
+import { addForfait, newDocument, nextNumber, total } from '../src/documents.js'
 import { exportPdf, layout, measureFonts, readDocument } from '../src/pdf.js'
 
 test('la numérotation commence à 001 et reprend après le plus grand numéro', () => {
@@ -11,6 +11,34 @@ test('la numérotation commence à 001 et reprend après le plus grand numéro',
 })
 
 for (const type of ['facture','devis']) {
+  test(type+' avec forfait seul puis avec prestation à l’unité', async () => {
+    const doc = newDocument(type, {name:'André'}, [])
+    const section = doc.sections[0]
+    addForfait(section)
+    assert.equal(section.lignes.length, 1)
+    assert.equal(total(doc), 0)
+    Object.assign(section.lignes[0], {label:'Installation', montant:125.50})
+    const fonts = await measureFonts()
+    const labels = layout(doc, fonts).flat().map(item => item.str)
+    assert.ok(labels.includes('Forfait'))
+    assert.ok(!labels.includes('Qté') && !labels.includes('Prix unitaire'))
+    assert.equal(total(doc), 125.50)
+
+    section.lignes.push({label:'Pièces', quantite:3, pu:10})
+    addForfait(section)
+    Object.assign(section.lignes[2], {label:'Livraison', montant:20})
+    const pages = layout(doc, fonts)
+    const texts = pages.flat().filter(item => item.kind==='text')
+    assert.ok(texts.some(item => item.str==='Prix unitaire'))
+    const rowY = texts.find(item => item.str==='Installation').y
+    assert.deepEqual(texts.filter(item => item.y===rowY).map(item => item.str).sort(),
+      ['125,50 €','Forfait','Installation'])
+    const blob = await exportPdf(doc, pages)
+    const reopened = await readDocument(await blob.arrayBuffer(), type)
+    assert.deepEqual(reopened.sections, doc.sections)
+    assert.equal(total(reopened), 175.50)
+  })
+
   test(type+' au format historique avec accents et année d’origine', async () => {
     const pdf = await PDFDocument.create()
     pdf.addPage()
