@@ -20,7 +20,7 @@ for (const type of ['facture','devis']) {
     Object.assign(section.lignes[0], {label:'Installation', montant:125.50})
     const fonts = await measureFonts()
     const labels = layout(doc, fonts).flat().map(item => item.str)
-    assert.ok(labels.includes('Forfait'))
+    assert.equal(labels.includes('Forfait'), type === 'devis')
     assert.ok(!labels.includes('Qté') && !labels.includes('Prix unitaire'))
     assert.equal(total(doc), 125.50)
 
@@ -32,7 +32,7 @@ for (const type of ['facture','devis']) {
     assert.ok(texts.some(item => item.str==='Prix unitaire'))
     const rowY = texts.find(item => item.str==='Installation').y
     assert.deepEqual(texts.filter(item => item.y===rowY).map(item => item.str).sort(),
-      ['125,50 €','Forfait','Installation'])
+      type === 'devis' ? ['125,50 €','Forfait','Installation'] : ['125,50 €','Installation'])
     const blob = await exportPdf(doc, pages)
     const reopened = await readDocument(await blob.arrayBuffer(), type)
     assert.deepEqual(reopened.sections, doc.sections)

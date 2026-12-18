@@ -128,7 +128,7 @@ export function layout(doc, fonts) {
       if (!lines.length) lines.push('—')
       ensureSpace(Math.min(42+(lines.length-1)*17, 635))
       if (forfait) {
-        text('Forfait', 348, y+26, 11, true, blue)
+        if (quote) text('Forfait', 348, y+26, 11, true, blue)
         if (row.montant != null && row.montant !== '') {
           text(money(lineTotal(row)), 541, y+26, 12, true, ink, true, 100)
         }
